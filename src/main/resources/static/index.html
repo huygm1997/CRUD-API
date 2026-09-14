@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sinh viên</title>
+    <style>
+        :root { --navy:#20242d; --navy-soft:#2d323d; --blue:#1677e8; --blue-dark:#095fc2; --ink:#20242d; --muted:#737b88; --line:#e6e9ee; --canvas:#f5f6fa; --white:#fff; --danger:#e5485d; --warning:#f8bc19; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; background:var(--canvas); color:var(--ink); font-family:Arial,Helvetica,sans-serif; }
+        button,input { font:inherit; } button { cursor:pointer; }
+        .app { display:flex; min-height:100vh; }
+        .sidebar { width:242px; flex:0 0 242px; background:var(--navy); color:#fff; padding:26px 14px; }
+        .brand { display:flex; align-items:center; gap:11px; padding:0 14px 34px; font-size:17px; font-weight:700; }
+        .brand-mark { display:grid; width:34px; height:34px; place-items:center; border-radius:9px; background:var(--blue); font-size:18px; }
+        .nav-label { margin:0 14px 9px; color:#8d95a2; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+        .nav-item { display:flex; align-items:center; gap:12px; width:100%; margin:4px 0; padding:12px 14px; border:0; border-radius:6px; background:transparent; color:#cdd1d8; text-align:left; font-size:14px; }
+        .nav-item:hover,.nav-item.active { background:var(--navy-soft); color:#fff; }
+        .nav-icon { width:18px; text-align:center; font-size:16px; }
+        .main { min-width:0; flex:1; }
+        .topbar { display:flex; align-items:center; justify-content:space-between; height:70px; padding:0 38px; border-bottom:1px solid var(--line); background:var(--white); }
+        .menu-button { display:none; border:0; background:transparent; color:var(--ink); font-size:22px; }
+        .topbar-title { color:var(--muted); font-size:13px; }
+        .profile { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; }
+        .avatar { display:grid; width:34px; height:34px; place-items:center; border-radius:50%; background:#dcecff; color:var(--blue-dark); font-size:12px; }
+        .content { max-width:1180px; margin:0 auto; padding:34px 38px 54px; }
+        .breadcrumb { margin-bottom:18px; color:var(--muted); font-size:13px; }
+        .breadcrumb strong { color:var(--ink); }
+        .page-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:26px; }
+        h1 { margin:0 0 7px; font-size:28px; letter-spacing:-.02em; }
+        .subtitle { margin:0; color:var(--muted); font-size:14px; }
+        .primary { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:5px; padding:11px 16px; background:var(--blue); color:#fff; font-size:13px; font-weight:700; box-shadow:0 5px 12px rgba(22,119,232,.2); }
+        .primary:hover { background:var(--blue-dark); }
+        .panel { overflow:hidden; border:1px solid var(--line); border-radius:7px; background:var(--white); box-shadow:0 4px 14px rgba(32,36,45,.035); }
+        .panel-heading { display:flex; align-items:center; justify-content:space-between; padding:20px 22px 17px; border-bottom:1px solid var(--line); }
+        .panel-title { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:700; }
+        .panel-title-icon { color:var(--blue); font-size:17px; }
+        .count { color:var(--muted); font-size:12px; }
+        .toolbar { display:flex; gap:10px; padding:16px 22px; border-bottom:1px solid var(--line); }
+        .search-box { position:relative; max-width:440px; flex:1; }
+        .search-box span { position:absolute; top:10px; left:13px; color:#9aa1ac; }
+        .search-box input { width:100%; border:1px solid #dfe3e9; border-radius:5px; padding:10px 13px 10px 36px; outline:none; color:var(--ink); font-size:13px; }
+        .search-box input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(22,119,232,.1); }
+        .secondary { border:1px solid #dfe3e9; border-radius:5px; background:#fff; color:var(--muted); padding:0 14px; font-size:13px; }
+        .secondary:hover { border-color:var(--blue); color:var(--blue); }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th,td { padding:14px 18px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+        th { background:#fafbfc; color:#747c88; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+        th:first-child,td:first-child { padding-left:22px; }
+        tbody tr:hover { background:#f8fbff; } tbody tr:last-child td { border-bottom:0; }
+        .student-code { color:var(--blue-dark); font-weight:700; } .email { color:#606976; }
+        .actions { display:flex; gap:7px; }
+        .action { border:0; border-radius:4px; padding:7px 10px; color:#fff; font-size:12px; font-weight:700; }
+        .edit { background:var(--warning); color:#5d4700; } .remove { background:var(--danger); } .action:hover { filter:brightness(.94); }
+        .message { padding:42px 20px; color:var(--muted); text-align:center; font-size:14px; } .message.error { color:var(--danger); }
+        .modal-backdrop { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:20px; background:rgba(18,24,35,.48); }
+        .modal { width:min(480px,100%); border-radius:8px; background:#fff; box-shadow:0 20px 60px rgba(0,0,0,.2); }
+        .modal-header,.modal-footer { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--line); }
+        .modal-header h2 { margin:0; font-size:18px; } .close { border:0; background:transparent; color:var(--muted); font-size:22px; }
+        .form { display:grid; gap:14px; padding:22px; }
+        .form label { display:grid; gap:6px; color:#555e6b; font-size:12px; font-weight:700; }
+        .form input { border:1px solid #dfe3e9; border-radius:5px; padding:10px 11px; outline:none; font-size:13px; }
+        .form input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(22,119,232,.1); }
+        .modal-footer { justify-content:flex-end; gap:9px; border-top:1px solid var(--line); border-bottom:0; }
+        [hidden] { display:none!important; }
+        @media (max-width:760px) {
+            .sidebar { position:fixed; inset:0 auto 0 0; z-index:4; width:230px; transform:translateX(-100%); transition:transform .2s ease; }
+            .sidebar.open { transform:translateX(0); } .menu-button { display:block; } .topbar { padding:0 18px; } .content { padding:25px 16px 40px; }
+            .page-heading { align-items:flex-start; flex-direction:column; } .primary { width:100%; justify-content:center; } .toolbar { flex-direction:column; }
+            .search-box { max-width:none; } .secondary { min-height:38px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar" id="sidebar"><div class="brand"><span class="brand-mark">U</span><span>University Training</span></div><p class="nav-label">Quản lý đào tạo</p><button class="nav-item active" type="button"><span class="nav-icon">♙</span> Sinh viên</button><button class="nav-item" type="button"><span class="nav-icon">▤</span> Học phần</button><button class="nav-item" type="button"><span class="nav-icon">▦</span> Phòng học</button></aside>
+        <div class="main"><header class="topbar"><button class="menu-button" id="menu-button" type="button" aria-label="Mở menu">☰</button><span class="topbar-title">Hệ thống quản lý đào tạo</span><div class="profile"><span class="avatar">QT</span> Quản trị viên</div></header><main class="content"><div class="breadcrumb">Home &nbsp;/&nbsp; <strong>Sinh viên</strong></div><div class="page-heading"><div><h1>Quản lý sinh viên</h1><p class="subtitle">Theo dõi và cập nhật thông tin sinh viên trong hệ thống.</p></div><button class="primary" id="add-button" type="button">＋ Thêm sinh viên</button></div><section class="panel" aria-labelledby="student-list-title"><div class="panel-heading"><div class="panel-title"><span class="panel-title-icon">♙</span><span id="student-list-title">Danh sách sinh viên</span></div><span class="count" id="student-count">Đang tải...</span></div><div class="toolbar"><div class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Tìm mã SV, họ tên, email..."></div><button class="secondary" id="refresh-button" type="button">↻ Tải lại</button></div><div id="table-state" class="message">Đang tải danh sách sinh viên...</div><div class="table-wrap" id="table-container" hidden><table><thead><tr><th>STT</th><th>Mã sinh viên</th><th>Họ và tên</th><th>Email</th><th>Số điện thoại</th><th>Lớp</th><th>Thao tác</th></tr></thead><tbody id="student-table-body"></tbody></table></div></section></main></div>
+    </div>
+    <div class="modal-backdrop" id="modal-backdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title">Thêm sinh viên</h2><button class="close" id="close-modal" type="button" aria-label="Đóng">×</button></div><form class="form" id="student-form"><label>Mã sinh viên<input name="studentCode" required maxlength="30"></label><label>Họ và tên<input name="fullName" required maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="120"></label><label>Số điện thoại<input name="phone" required maxlength="20"></label><label>Lớp<input name="className" required maxlength="40"></label><div class="modal-footer"><button class="secondary" id="cancel-modal" type="button">Hủy</button><button class="primary" type="submit">Lưu thông tin</button></div></form></div></div>
+    <script>
+        const state=document.getElementById('table-state'), tableContainer=document.getElementById('table-container'), tableBody=document.getElementById('student-table-body'), count=document.getElementById('student-count'), searchInput=document.getElementById('search-input'), refreshButton=document.getElementById('refresh-button'), modal=document.getElementById('modal-backdrop'), form=document.getElementById('student-form'); let students=[], editingId=null;
+        function textCell(value,className){const td=document.createElement('td');td.textContent=value??'';if(className)td.className=className;return td;}
+        function render(){const keyword=searchInput.value.trim().toLowerCase(), filtered=students.filter(student=>[student.studentCode,student.fullName??student.name,student.email,student.phone,student.className].some(value=>String(value??'').toLowerCase().includes(keyword)));tableBody.replaceChildren();filtered.forEach((student,index)=>{const row=document.createElement('tr'),actions=document.createElement('td');actions.className='actions';const edit=document.createElement('button');edit.className='action edit';edit.textContent='✎ Sửa';edit.onclick=()=>openModal(student);const remove=document.createElement('button');remove.className='action remove';remove.textContent='▣ Xóa';remove.onclick=()=>deleteStudent(student);actions.append(edit,remove);row.append(textCell(index+1),textCell(student.studentCode,'student-code'),textCell(student.fullName??student.name),textCell(student.email,'email'),textCell(student.phone),textCell(student.className),actions);tableBody.appendChild(row);});count.textContent=`${filtered.length} sinh viên`;state.hidden=filtered.length>0;state.className='message';state.textContent=keyword&&filtered.length===0?'Không tìm thấy sinh viên phù hợp.':'Chưa có sinh viên nào.';tableContainer.hidden=filtered.length===0;}
+        async function loadStudents(){state.hidden=false;state.textContent='Đang tải danh sách sinh viên...';tableContainer.hidden=true;refreshButton.disabled=true;try{const response=await fetch('/students');if(!response.ok)throw new Error(`API trả về mã lỗi ${response.status}`);students=await response.json();render();}catch(error){state.hidden=false;state.className='message error';state.textContent=`Không thể tải dữ liệu: ${error.message}`;count.textContent='Lỗi kết nối';}finally{refreshButton.disabled=false;}}
+        function openModal(student=null){editingId=student?.id??null;document.getElementById('modal-title').textContent=student?'Chỉnh sửa sinh viên':'Thêm sinh viên';[...form.elements].forEach(input=>{if(input.name)input.value=student?.[input.name]??'';input.readOnly=Boolean(student&&input.name==='studentCode');});modal.hidden=false;form.elements.studentCode.focus();}
+        function closeModal(){modal.hidden=true;form.reset();editingId=null;}
+        async function saveStudent(event){event.preventDefault();const data=Object.fromEntries(new FormData(form)),url=editingId?`/students/${editingId}`:'/students',method=editingId?'PUT':'POST';try{const response=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!response.ok)throw new Error(`Không thể lưu dữ liệu (${response.status})`);closeModal();await loadStudents();}catch(error){alert(error.message);}}
+        async function deleteStudent(student){if(!confirm(`Xóa sinh viên ${student.fullName??student.name} (${student.studentCode})?`))return;try{const response=await fetch(`/students/${student.id}`,{method:'DELETE'});if(!response.ok)throw new Error(`Không thể xóa dữ liệu (${response.status})`);await loadStudents();}catch(error){alert(error.message);}}
+        document.getElementById('add-button').onclick=()=>openModal();document.getElementById('close-modal').onclick=closeModal;document.getElementById('cancel-modal').onclick=closeModal;modal.onclick=event=>{if(event.target===modal)closeModal();};form.onsubmit=saveStudent;searchInput.oninput=render;refreshButton.onclick=loadStudents;document.getElementById('menu-button').onclick=()=>document.getElementById('sidebar').classList.toggle('open');loadStudents();
+    </script>
+</body>
+</html>
