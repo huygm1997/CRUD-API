@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý sinh viên</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css">
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+    <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Mở menu">
+                        <i class="bi bi-list"></i>
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <span class="nav-link"><i class="bi bi-person-circle me-1"></i> Quản lý đào tạo</span>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-brand">
+            <a href="/student.html" class="brand-link">
+                <i class="bi bi-mortarboard-fill brand-image opacity-75"></i>
+                <span class="brand-text fw-light">Quản lý sinh viên</span>
+            </a>
+        </div>
+        <div class="sidebar-wrapper">
+            <nav class="mt-2">
+                <ul class="nav sidebar-menu flex-column" role="menu">
+                    <li class="nav-header">QUẢN LÝ ĐÀO TẠO</li>
+                    <li class="nav-item">
+                        <a href="/student.html" class="nav-link active">
+                            <i class="nav-icon bi bi-people"></i>
+                            <p>Sinh viên</p>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <h3 class="mb-0">Quản lý sinh viên</h3>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-end">
+                            <li class="breadcrumb-item"><a href="/student.html">Trang chủ</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Sinh viên</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-content">
+            <div class="container-fluid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <h3 class="card-title">Danh sách sinh viên</h3>
+                            <button class="btn btn-primary" id="add-student" type="button">
+                                <i class="bi bi-plus-lg me-1"></i> Thêm sinh viên
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="visually-hidden" for="keyword">Tìm kiếm sinh viên</label>
+                                <input class="form-control" id="keyword" type="search"
+                                       placeholder="Tìm theo mã, họ tên, email hoặc số điện thoại">
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-outline-secondary" id="refresh-students" type="button">
+                                    <i class="bi bi-arrow-clockwise me-1"></i> Tải lại
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                <tr>
+                                    <th>Mã sinh viên</th>
+                                    <th>Họ và tên</th>
+                                    <th>Email</th>
+                                    <th>Số điện thoại</th>
+                                    <th>Lớp</th>
+                                    <th class="text-end">Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody id="student-table-body">
+                                <tr><td colspan="6" class="text-center text-secondary">Đang tải dữ liệu...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="alert alert-danger d-none mb-0" id="error-message" role="alert"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <strong>Quản lý sinh viên</strong>
+    </footer>
+</div>
+
+<div class="modal fade" id="student-modal" tabindex="-1" aria-labelledby="student-modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="student-form">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="student-modal-title">Thêm sinh viên</h5>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="student-code">Mã sinh viên</label>
+                        <input class="form-control" id="student-code" name="studentCode" maxlength="50" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="full-name">Họ và tên</label>
+                        <input class="form-control" id="full-name" name="fullName" maxlength="255" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-control" id="email" name="email" type="email" maxlength="255" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="phone">Số điện thoại</label>
+                        <input class="form-control" id="phone" name="phone" maxlength="255">
+                    </div>
+                    <div>
+                        <label class="form-label" for="class-name">Lớp</label>
+                        <input class="form-control" id="class-name" name="className" maxlength="255">
+                    </div>
+                    <div class="alert alert-danger d-none mt-3 mb-0" id="form-error" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Đóng</button>
+                    <button class="btn btn-primary" id="save-student" type="submit">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/js/adminlte.min.js"></script>
+<script src="/assets/js/student.js"></script>
+</body>
+</html>
